@@ -66,13 +66,31 @@ async function createContact(name, email, phone) {
   return res.data.id;
 }
 
+async function updateContact(id, name, phone) {
+  await axios.patch(
+    `${BASE_URL}/crm/v3/objects/contacts/${id}`,
+    {
+      properties: {
+        firstname: name,
+        phone: phone,
+      },
+    },
+    { headers }
+  );
+}
+
 async function upsertContact(row) {
   const existing = await getContactByEmail(row.email);
 
-  if (existing) return existing.id;
+  if (existing) {
+    await updateContact(existing.id, row.name, row.phone);
+    return existing.id;
+  }
 
   return await createContact(row.name, row.email, row.phone);
 }
+
+
 
 async function createDeal(name, value) {
   const res = await axios.post(
